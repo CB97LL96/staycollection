@@ -122,3 +122,10 @@ Para voltar **descartando** o que fez no v2 (por exemplo, se ligou e não gostou
 | qualquer outra (`mural`, `notas`, `apelidos` do app antigo...) | `avulsos` (rede de segurança: nada fica pra trás) |
 
 O catálogo (`catalogo_itens`, `catalogo_eventos`, `catalogo_loja`) já era separado e não muda.
+
+## Pendência antes de ligar o v2 (achada em 26/12/2026)
+
+Depois de juntar este branch com a `main` (caça de fotos, Rodada nova), `npm run e2e:v2` falha na tela **Rodada**:
+no modelo v2 as comunidades aparecem em ordem diferente da do modelo antigo (a "Comunidade Verde" vem antes da "Comunidade Azul" nos dados de teste), então 2 checagens de scripts/e2e/rodada.cjs falham.
+Em `E2E_MODELO=docs` tudo passa. **Não ligue `DATA_MODEL=v2` nem `dataModel: "v2"` até `npm run e2e:v2` ficar todo verde.**
+Os passos de migrar e verificar (1 a 5) não dependem disso.
