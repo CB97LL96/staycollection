@@ -109,6 +109,8 @@ test("dossiê mostra a nota dela e o campo travado, sem pix", () => {
 
 test("rodada: mensagem lida só entre as CEGs da comunidade", () => {
   const { tabelas } = mapear([
+    { col: "comunidades", id: "c1", data: { nome: "Azul Teste" } },
+    { col: "comunidades", id: "c2", data: { nome: "Verde Teste" } },
     { col: "cegs", id: "a1", data: { nome: "Caixa 9", comunidade: "Azul Teste" } },
     { col: "cegs", id: "a2", data: { nome: "Variados 9", comunidade: "Azul Teste" } },
     { col: "cegs", id: "a3", data: { nome: "Antiga 9", comunidade: "Azul Teste", status: "Concluída" } },
