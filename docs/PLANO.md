@@ -237,6 +237,12 @@ Na dúvida sobre um termo, usar o que aparece nas mensagens das GOMs e perguntar
      `PABORACHA_PERFIL`) e mostra as cobranças da CEG. Forms não dá pra ler: a tela avisa e
      abre o link. A rodada guarda onde parou (neste aparelho, no mesmo dia): "Continuar a rodada".
    - Fora: ler o conteúdo de forms; testar com planilha, Paboracha e banco reais (só simulados).
+   - **Refeita por comunidade** (26/12/2026, pedido dela; vale por cima do que está acima): uma tela por
+     comunidade, com todas as CEGs dela em cartões e os grupos do WhatsApp uma vez só em "Onde olhar".
+     **Nada novo** e **Pronto, anotei** gravam `conferidoEm` em todas as CEGs da tela (se uma falha,
+     nenhuma fica marcada); **Desfazer** volta todas. "Tem novidade" manda `comunidade` pro
+     `api/investigar.js`, que só procura entre as CEGs de lá. A fila da Agora e a página da comunidade
+     (**Conferir esta comunidade**) também entram na rodada por comunidade.
 
 ### Mural e Quadro refeitos (27/11/2026)
 Feedback da dona: o Mural tinha um quadro livre dentro dele, e colar print numa lista de CEGs era tedioso.

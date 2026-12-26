@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mapear } from "./v2/mapear.mjs";
-import { acharCeg, dossie, montar, respostaTelegram, grupoDoArquivo } from "./investigar.mjs";
+import { cegsDaComunidade, acharCeg, dossie, montar, respostaTelegram, grupoDoArquivo } from "./investigar.mjs";
 import { aceitarTodas, registroParaDoc } from "./aceitar.mjs";
 
 const doc = (col, id, data) => ({ col, id, data });
@@ -105,4 +105,18 @@ test("dossiê mostra a nota dela e o campo travado, sem pix", () => {
   const l = d2.claims.map((cl) => `${cl.notas}|${cl.legado.travado}`).join();
   assert.equal(l, "só vem depois do dia 10|status");
   assert.ok(!JSON.stringify(d2).includes("segredo"));
+});
+
+test("rodada: mensagem lida só entre as CEGs da comunidade", () => {
+  const { tabelas } = mapear([
+    { col: "cegs", id: "a1", data: { nome: "Caixa 9", comunidade: "Azul Teste" } },
+    { col: "cegs", id: "a2", data: { nome: "Variados 9", comunidade: "Azul Teste" } },
+    { col: "cegs", id: "a3", data: { nome: "Antiga 9", comunidade: "Azul Teste", status: "Concluída" } },
+    { col: "cegs", id: "v1", data: { nome: "Caixa Verde", comunidade: "Verde Teste" } },
+  ]);
+  const nomes = (texto) => cegsDaComunidade({ texto }, tabelas, "Azul Teste").map((x) => x.ceg.nome);
+  assert.deepEqual(nomes("frete da variados 9 liberado"), ["Variados 9"]);
+  assert.deepEqual(nomes("frete liberado, azul teste"), ["Caixa 9", "Variados 9"]);
+  assert.deepEqual(nomes("caixa verde chegou"), ["Caixa 9", "Variados 9"]); // de outra comunidade não entra
+  assert.deepEqual(cegsDaComunidade({ texto: "oi" }, tabelas, "Não existe"), []);
 });

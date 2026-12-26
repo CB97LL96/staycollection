@@ -499,10 +499,13 @@ h2>.n:last-child{margin-left:auto}
 .rdtot{margin:8px 0 0;font-size:14px}
 .rdfs{display:grid;gap:8px;margin-top:12px}.rdf{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.rdn{color:var(--ink2);font-size:13px;min-width:0;overflow-wrap:anywhere}
 .rdab{display:grid;gap:3px;margin:0 0 10px}.rdab small{color:var(--ink3)}.rdab code{display:block;font:13px/1.35 ui-monospace,Menlo,monospace;background:var(--accent-soft);border-radius:8px;padding:6px 8px;overflow-wrap:anywhere}
-.rdonde{display:flex;gap:8px;align-items:center;margin:0}.rdonde span:last-child{min-width:0;overflow-wrap:anywhere}
+.rdonde{display:flex;gap:8px;align-items:center;margin:0;padding:4px 0}.rdonde small{display:block;color:var(--ink2);font-size:13px}
+.rdgs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.rdc{border:1.5px solid var(--line);border-radius:16px;background:var(--surface);padding:14px;margin:0 0 12px}.rdc .origem{margin:0 0 6px}.rdc .note{margin:8px 0 0}.rdc .rdg{margin:0 0 6px}.rdc .rdrow:last-child{border-bottom:0}
+.rdpl{margin-top:10px;border-top:1px solid var(--line)}.rdpl summary{cursor:pointer;font-weight:650;font-size:14px;min-height:44px;display:list-item;padding:12px 0 0;box-sizing:border-box}.rdpl .btn{margin-top:4px}.rdonde span:last-child{min-width:0;overflow-wrap:anywhere}
 .rdta{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:10px;font:inherit;resize:vertical}
-.rdact{position:sticky;bottom:0;background:var(--bg);margin:16px -18px 0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px}
-.rdact .btn{flex:1 1 0;min-width:0;min-height:48px;padding:6px 8px;font-size:14.5px}.rdact .btn.pri{flex-basis:100%;min-height:56px;font-size:17px}.rdact .rdund{flex-basis:100%;min-height:36px;border-style:dashed}
+.rdact{position:sticky;bottom:-40px;background:var(--bg);margin:16px -18px -40px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px}
+.rdact .btn{flex:1 1 0;min-width:0;min-height:48px;padding:6px 8px;font-size:14.5px}.rdact .btn.pri{flex-basis:100%;min-height:56px;font-size:17px}.rdact .rdund{border-style:dashed}
 .rdsum{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 10px}.rdsum b{font-size:22px}.rdsum span{color:var(--ink2)}.rdsum.big{flex-direction:column;gap:0}.rdsum.big b{font-size:30px}
 /* binder (etapa 4) */
 .tw{position:relative;min-width:0}.tw>.tile{width:100%}
@@ -871,10 +874,12 @@ function agoraFila(k){
     f.push({id:"e:"+kk,tone:"soon",t:`${plural(its.length,"item","itens")} com envio liberado`,sub:gomTag(g,com),d:"pedir",tag:"envio liberado: pedir pra casa",
       full:`<p class="ags">${plural(its.length,"item","itens")} com envio liberado. Peça o envio pra casa.</p><p style="margin:0">${gomBtn(g,com)}</p>${thumbsDe(its,8)}
       <div class="actions"><button class="btn pri" data-gomenv="${esc(kk)}" type="button">montar envio</button><button class="btn" data-gomk="${esc(kk)}" type="button">ver a GOM</button></div>`})});
-  semConferir().forEach(({r,n})=>{const gom=gomDe(r), kk=gkey(gom,r.com);
-    f.push({id:"v:"+r.key,tone:"guess",t:`${r.lbl||r.nome}: ${n==null?"nunca conferida":"sem conferir há "+plural(n,"dia","dias")}`,sub:gomTag(gom,r.com),d:"conferir",tag:n==null?"CEG nunca conferida com a planilha":`sem conferir há ${plural(n,"dia","dias")}`,
-      full:`<p class="ags">${esc(r.lbl||r.nome)}: confira a planilha da GOM e veja se bate com o que você deve.</p><p style="margin:0">${gomBtn(gom,r.com)}</p>
-      <div class="actions"><button class="btn pri" data-rdini type="button">Começar a rodada</button><a class="btn" href="${esc(r.doc.planilha)}" target="_blank" rel="noopener">abrir a planilha</a><button class="btn" data-conferi="${esc(r.key)}" type="button">conferi, está igual</button></div>`})});
+  const sc=new Map(); semConferir().forEach(x=>{if(!sc.has(x.r.com))sc.set(x.r.com,[]); sc.get(x.r.com).push(x)});
+  sc.forEach((xs,com)=>{const goms=[...new Set(xs.map(x=>gomDe(x.r)))], ha=n=>n==null?"nunca conferida":`sem conferir há ${plural(n,"dia","dias")}`, varias=xs.length>1;
+    f.push({id:"v:"+com,tone:"guess",t:varias?`${rdNome(com)}: ${xs.length} CEGs pra conferir`:`${rdNome(com)}: ${ha(xs[0].n)}`,sub:goms.map(g=>gomTag(g,com)).join(" "),d:"conferir",tag:varias?`a mais antiga: ${ha(xs[0].n)}`:ha(xs[0].n),
+      full:`<p class="ags">Confira as planilhas e o grupo desta comunidade e veja se bate com o que você deve.</p><div class="rdgs">${goms.map(g=>gomBtn(g,com)).join("")}</div>
+      <ul class="rdl">${xs.map(({r,n})=>`<li class="rdrow"><span class="tx"><span class="t">${esc(r.lbl||r.nome)}</span><span class="s">${ha(n)}</span></span><a class="btn sm" href="${esc(r.doc.planilha)}" target="_blank" rel="noopener">abrir a planilha</a></li>`).join("")}</ul>
+      <div class="actions"><button class="btn pri" data-rdini data-rdcom="${esc(com)}" type="button">Conferir a comunidade</button><button class="btn" data-conferi="${esc(com)}" type="button">${varias?`conferi as ${xs.length}, está igual`:"conferi, está igual"}</button></div>`})});
   if(k.confVenc.length)f.push({id:"cv",tone:"guess",t:`${plural(k.confVenc.length,"conta a confirmar já venceu","contas a confirmar já venceram")}`,sub:"ainda são palpites; confirme o valor com a GOM",d:"confirmar",tag:"a confirmar",full:`<p class="ags">Ainda são palpites. Confirme o valor com a GOM.</p><div class="actions"><button class="btn pri" data-go="contas" type="button">ver as contas</button></div>`});
   const robo=nSug(); if(robo)f.push({id:"robo",tone:"",t:`${plural(robo,"sugestão do robô","sugestões do robô")}`,sub:"ele só sugere; você decide",d:"conferir",tag:"robô",full:`<p class="ags">Ele só sugere; você decide.</p><div class="actions"><button class="btn pri" data-act="robo" type="button">conferir</button></div>`});
   const semCard=list("itens").filter(d=>tipoDe(d)==="Photocard / set"&&faseDe(d.status)!=="fora"&&!(Array.isArray(d.cards)&&d.cards.length)).length;
@@ -883,8 +888,8 @@ function agoraFila(k){
   const ord=[...f.filter(x=>x===pri),...f.filter(x=>x!==pri&&!ate.has(x.id)),...f.filter(x=>x!==pri&&ate.has(x.id))];
   return ord;
 }
-function rdBotao(){const sv=rdSalva(); if(sv)return `<button class="rdbtn" data-rdini type="button"><span class="tx"><b>Continuar a rodada</b><small>parou na ${sv.i+1}ª de ${sv.ordem.length} CEGs</small></span><span class="go" aria-hidden="true">→</span></button>`; const o=rdOrdem(), n=o.grupos.flat().length; if(!n)return "";
-  const coms=o.grupos.length; return `<button class="rdbtn" data-rdini type="button"><span class="tx"><b>Começar a rodada</b><small>${plural(n,"CEG","CEGs")} em ${plural(coms,"comunidade","comunidades")}, uma por vez${o.hojeJa?` · ${o.hojeJa} já conferida${o.hojeJa>1?"s":""} hoje`:""}</small></span><span class="go" aria-hidden="true">→</span></button>`}
+function rdBotao(){const sv=rdSalva(); if(sv)return `<button class="rdbtn" data-rdini type="button"><span class="tx"><b>Continuar a rodada</b><small>parou em ${esc(rdNome(sv.ordem[sv.i].com))}, ${sv.i+1}ª de ${plural(sv.ordem.length,"comunidade","comunidades")}</small></span><span class="go" aria-hidden="true">→</span></button>`; const o=rdOrdem(), n=o.grupos.reduce((s,g)=>s+g.rs.length,0); if(!n)return "";
+  const coms=o.grupos.length; return `<button class="rdbtn" data-rdini type="button"><span class="tx"><b>Começar a rodada</b><small>${plural(coms,"comunidade","comunidades")}, uma por vez · ${plural(n,"CEG","CEGs")}${o.hojeJa?` · ${o.hojeJa} já conferida${o.hojeJa>1?"s":""} hoje`:""}</small></span><span class="go" aria-hidden="true">→</span></button>`}
 function renderAgora(){
   const k=contas(), col=colecao(), fila=agoraFila(k);
   const n=f=>col.filter(e=>GRUPO_F[f].includes(e.fase)).length;
@@ -1080,7 +1085,7 @@ function renderCegs(){
     <span>${steps(r.step)}<span class="stepl"><span><b>${CSTEPS[r.step]}</b></span><span>${r.ativos?r.ativos+" por chegar":r.itens.length?"tudo comigo":""}</span></span></span>
   </button>`};
   $("#main").innerHTML=`${head("CEGs",`${plural(all.filter(r=>r.aberta).length,"CEG aberta","CEGs abertas")} em ${plural(new Set(all.filter(r=>r.aberta).map(r=>r.com)).size,"comunidade","comunidades")}`)}
-  ${ui.gc?`<div class="hacts"><button class="btn sm" data-new="cegs" type="button">${ico("plus",16)}CEG</button></div>`:""}
+  ${ui.gc?`<div class="hacts">${rdOrdem().grupos.some(g=>g.com===ui.gc)?`<button class="btn sm pri" data-rdini data-rdcom="${esc(ui.gc)}" type="button">Conferir esta comunidade</button>`:""}<button class="btn sm" data-new="cegs" type="button">${ico("plus",16)}CEG</button></div>`:""}
   ${ui.gc?"":`<div class="srow"><div class="search">${ico("search")}<input id="gq" type="search" placeholder="Buscar CEG, GOM, item ou membro" value="${esc(ui.gq)}" aria-label="Buscar CEG"></div><button class="btn sm" data-rdini type="button">Rodada</button><button class="btn sm" data-new="cegs" type="button">${ico("plus",16)}CEG</button></div>`}
   ${ui.gc?`<div class="hacts"><button class="btn sm" data-gc="" type="button">${ico("back",16)}Todas as comunidades</button></div>`:""}
   ${ui.gc?comHero(ui.gc)+gruposSec(ui.gc):""}
@@ -1802,138 +1807,185 @@ document.addEventListener("paste",e=>{
   if(sheetFn===printSheet){pr.step=0;lerPrint(f)}else abrirPrint("",f);
 });
 
-// ---------- Rodada assistida: uma CEG por vez ----------
-// Ela passa de CEG em CEG (comunidade por comunidade). O robô só mostra e sugere:
-// nada muda sem ela tocar. conferidoEm fica na doc da CEG (só esse campo é gravado).
-const rd={ordem:[],i:-1,feitos:{},hist:[],devoIni:new Set(),deveIni:0,plan:{},nov:false,txt:"",img:null,semDoc:0,hojeJa:0};
+// ---------- Rodada assistida: uma comunidade por vez ----------
+// Ela passa de comunidade em comunidade e vê todas as CEGs de lá juntas (o grupo do WhatsApp
+// é da comunidade, não da CEG). O robô só mostra e sugere: nada muda sem ela tocar.
+// conferidoEm continua na doc de cada CEG (só esse campo é gravado).
+// rd.ordem = [{com, keys}]: comunidade e as CEGs dela que entraram na rodada.
+const rd={ordem:[],i:-1,feitos:{},hist:[],devoIni:new Set(),deveIni:0,plan:{},ab:{},nov:false,txt:"",img:null,hojeJa:0,busy:false};
 const confDias=r=>{const d=pd(r.doc&&r.doc.conferidoEm); return d?Math.round((today()-d)/864e5):null};
 const confTxt=r=>{if(!r.doc)return "sem cadastro"; const n=confDias(r); return n==null?"nunca conferida":n<=0?"conferida hoje":n===1?"conferida ontem":`conferida há ${n} dias`};
+const rdNome=com=>nomeCom(com)||"Sem comunidade";
 function rdOrdem(){
   const xs=cegs().filter(r=>r.aberta).map(r=>{
     const n=confDias(r), venc=r.contas.some(c=>devo(c)&&vencida(c)), ab=r.contas.some(c=>ABERTA.includes(c.status)), gom=r.itens.some(d=>["br","lib"].includes(faseDe(d.status)));
     return {r,n,score:(venc?4e6:0)+(ab?2e6:0)+(gom?1e6:0)+(n==null?999:Math.max(0,n))}});
   const livres=xs.filter(x=>x.n!==0), m=new Map();
   livres.forEach(x=>{const k=x.r.com||""; if(!m.has(k))m.set(k,[]); m.get(k).push(x)});
-  const grupos=[...m.values()].map(g=>g.sort((a,b)=>b.score-a.score)).sort((a,b)=>b[0].score-a[0].score);
+  const grupos=[...m].map(([com,g])=>({com,rs:g.sort((a,b)=>b.score-a.score).map(x=>x.r),score:g[0].score})).sort((a,b)=>b.score-a.score);
   return {grupos,hojeJa:xs.length-livres.length};
 }
-const RD_K="novo-rodada";
-function rdSalvar(){try{localStorage.setItem(RD_K,JSON.stringify({dia:isoToday(),ordem:rd.ordem,i:rd.i,feitos:rd.feitos,hist:rd.hist,devoIni:[...rd.devoIni],deveIni:rd.deveIni,hojeJa:rd.hojeJa}))}catch(e){}}
-function rdSalva(){try{const j=JSON.parse(localStorage.getItem(RD_K)||"null"); return j&&j.dia===isoToday()&&Array.isArray(j.ordem)&&j.i>=0&&j.i<j.ordem.length?j:null}catch(e){return null}}
-function rdIniciar(){
-  const sv=rdSalva();
-  if(sv&&sv.ordem.every(k=>cegs().some(x=>x.key===k))){Object.assign(rd,{ordem:sv.ordem,i:sv.i,feitos:sv.feitos||{},hist:sv.hist||[],devoIni:new Set(sv.devoIni),deveIni:sv.deveIni,plan:{},nov:false,txt:"",img:null,hojeJa:sv.hojeJa||0}); openSheet("Rodada",rodadaSheet); return}
-  const o=rdOrdem(), k=contas();
-  Object.assign(rd,{ordem:o.grupos.flat().map(x=>x.r.key),i:-1,feitos:{},hist:[],devoIni:new Set(k.devoL.map(c=>c.id)),deveIni:k.soma(k.devoL),plan:{},nov:false,txt:"",img:null,hojeJa:o.hojeJa});
+const RD_K="novo-rodada-com";
+const rdCegs=g=>{const m=new Map(cegs().map(x=>[x.key,x])); return g.keys.map(k=>m.get(k)).filter(Boolean)};
+const rdNCegs=gs=>gs.reduce((s,g)=>s+g.keys.length,0);
+function rdSalvar(){try{localStorage.setItem(RD_K,JSON.stringify({dia:isoToday(),ordem:rd.ordem,i:rd.i,feitos:rd.feitos,hist:rd.hist,devoIni:[...rd.devoIni],deveIni:rd.deveIni,hojeJa:rd.hojeJa}))}catch(e){}
+  // o botão da Agora fica atrás da folha: acompanha onde a rodada está
+  const b=$("#main .rdbtn"); if(b){const x=document.createElement("div"); x.innerHTML=rdBotao(); if(x.firstChild)b.innerHTML=x.firstChild.innerHTML; else b.remove()}}
+function rdSalva(){try{const j=JSON.parse(localStorage.getItem(RD_K)||"null"); return j&&j.dia===isoToday()&&Array.isArray(j.ordem)&&j.i>=0&&j.i<j.ordem.length&&j.ordem.every(g=>rdCegs(g).length)?j:null}catch(e){return null}}
+// com: começa (ou continua) a rodada já nesta comunidade
+function rdIniciar(com){
+  const sv=rdSalva(), o=rdOrdem(), k=contas(), zero={plan:{},ab:{},nov:false,txt:"",img:null,busy:false};
+  Object.assign(sh,{busy:false,erro:"",res:null});
+  if(sv)Object.assign(rd,{ordem:sv.ordem,i:sv.i,feitos:sv.feitos||{},hist:sv.hist||[],devoIni:new Set(sv.devoIni),deveIni:sv.deveIni,hojeJa:sv.hojeJa||0},zero);
+  else Object.assign(rd,{ordem:o.grupos.map(g=>({com:g.com,keys:g.rs.map(r=>r.key)})),i:-1,feitos:{},hist:[],devoIni:new Set(k.devoL.map(c=>c.id)),deveIni:k.soma(k.devoL),hojeJa:o.hojeJa},zero);
+  const alvo=com===undefined?null:o.grupos.find(g=>g.com===com);
+  if(alvo){
+    if(rd.i<0)rd.i=0;
+    const j=rd.ordem.findIndex(g=>g.com===com);
+    if(j>=0){rd.ordem.splice(j,1); if(j<rd.i)rd.i--; delete rd.feitos[com]; rd.hist=rd.hist.filter(h=>h.com!==com)}
+    rd.ordem.splice(rd.i,0,{com,keys:alvo.rs.map(r=>r.key)}); rdSalvar();
+  }
   openSheet("Rodada",rodadaSheet);
 }
-const rdAtual=()=>rd.i>=0&&rd.i<rd.ordem.length?cegs().find(x=>x.key===rd.ordem[rd.i]):null;
-function rdBusca(r){
-  if(!r||!r.doc||!r.doc.planilha||rd.plan[r.key])return;
-  const key=r.key; rd.plan[key]={carregando:true};
-  (async()=>{
-    try{const s=await window.stay.getSession(); const resp=await fetch("/api/rodada",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+(s&&s.access_token)},body:JSON.stringify({ceg:r.nome,comunidade:r.com})});
-      const j=await resp.json().catch(()=>({})); rd.plan[key]=resp.ok?j:{lida:false,temPlanilha:true,motivo:j.erro||"Não consegui abrir a planilha agora."}}
-    catch(e){rd.plan[key]={lida:false,temPlanilha:true,motivo:"Sem conexão pra ler a planilha. Abra pelo link."}}
-    const cur=rdAtual(); if(sheetFn===rodadaSheet&&cur&&cur.key===key&&!$("#shB").contains(document.activeElement)){const sc=$("#shB").scrollTop;$("#shB").innerHTML=rodadaSheet();$("#shB").scrollTop=sc}
-  })();
+const rdAtual=()=>{const g=rd.i>=0&&rd.ordem[rd.i]; return g?{com:g.com,rs:rdCegs(g)}:null};
+// planilhas da comunidade: até 3 leituras ao mesmo tempo; cada uma atualiza só o cartão da sua CEG
+const rdFila={q:[],n:0};
+function rdBusca(rs){rdFila.q=rs.filter(r=>r.doc&&r.doc.planilha&&!rd.plan[r.key]); rdPuxa()}
+function rdPuxa(){while(rdFila.n<3&&rdFila.q.length){const r=rdFila.q.shift(); rdFila.n++; rdLePlan(r).finally(()=>{rdFila.n--;rdPuxa()})}}
+async function rdLePlan(r){
+  const plan=rd.plan; plan[r.key]={carregando:true};
+  try{const s=await window.stay.getSession(); const resp=await fetch("/api/rodada",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+(s&&s.access_token)},body:JSON.stringify({ceg:r.nome,comunidade:r.com})});
+    const j=await resp.json().catch(()=>({})); plan[r.key]=resp.ok?j:{lida:false,temPlanilha:true,motivo:j.erro||"Não consegui abrir a planilha agora."}}
+  catch(e){plan[r.key]={lida:false,temPlanilha:true,motivo:"Sem conexão pra ler a planilha. Abra pelo link."}}
+  const g=sheetFn===rodadaSheet&&rdAtual(), cur=g&&g.rs.find(x=>x.key===r.key), el=cur&&[...document.querySelectorAll("#shB [data-rdc]")].find(x=>x.dataset.rdc===r.key); if(!el)return;
+  const foco=el.contains(document.activeElement)&&document.activeElement.tagName==="SUMMARY";
+  if(el.contains(document.activeElement)&&!foco)return void el.addEventListener("focusout",()=>setTimeout(rdSoft,0),{once:true});
+  el.outerHTML=rdCard(cur,g); lazy();
+  if(foco){const n=[...document.querySelectorAll("#shB [data-rdc]")].find(x=>x.dataset.rdc===r.key); const s=n&&n.querySelector("summary"); if(s)s.focus({preventScroll:true})}
 }
-const rdOndeOlhar=r=>{const g=r.doc&&r.doc.grupo, n=g||(gruposDe(r.com)[0]||{}).nome; return n?{n,grupo:true}:{n:"grupo da "+nomeCom(r.com),grupo:false}};
 function rdPlanHtml(r,p){
   if(!r.doc||!r.doc.planilha)return `<p class="note">${r.doc?"Esta CEG não tem planilha cadastrada.":"Esta CEG ainda não está cadastrada, então não tem planilha."} Olhe no grupo.</p>`;
   const link=okUrl(r.doc.planilha)?`<a class="btn sm" href="${esc(r.doc.planilha)}" target="_blank" rel="noopener">${/forms/i.test(r.doc.planilha)?"abrir o forms":/paboracha/i.test(r.doc.planilha)?"abrir o Paboracha":"abrir a planilha"}</a>`:"";
-  if(!p||p.carregando)return `<p class="note">Lendo a planilha…</p>${link}`;
-  if(!p.cadastrada&&p.cadastrada!==undefined)return `<p class="note">Esta CEG não está cadastrada no servidor.</p>`;
-  if(p.lida===false)return `<p class="note">${esc(p.motivo||"Não consegui ler a planilha.")}</p>${link}`;
-  if(!p.achouNome)return `<p class="note">${p.paboracha?"Nenhuma cobrança desta CEG no Paboracha.":"Planilha lida, mas o seu nome não aparece nela."}</p>${link}`;
-  return `${p.paboracha?`<p class="note">Cobranças desta CEG no Paboracha:</p>`:""}${p.abas.map(a=>`<div class="rdab"><b>${esc(a.aba||"planilha")}</b>${a.cabecalho?`<small>${esc(a.cabecalho)}</small>`:""}${a.linhas.map(l=>`<code>${esc(l)}</code>`).join("")}${a.mais?`<small>+ ${a.mais} ${a.mais===1?"linha":"linhas"}</small>`:""}</div>`).join("")}${link}`;
+  const onde=p&&p.paboracha?"Paboracha":"Planilha";
+  const nl=p&&p.abas?p.abas.reduce((s,a)=>s+a.linhas.length+(a.mais||0),0):0;
+  let tit,corpo="";
+  if(!p||p.carregando)tit="Lendo a planilha…";
+  else if(!p.cadastrada&&p.cadastrada!==undefined)return `<p class="note">Esta CEG não está cadastrada no servidor.</p>`;
+  else if(p.lida===false){tit=p.forms?"Usa forms: abra pelo link":"Planilha: não consegui ler"; corpo=`<p class="note">${esc(p.motivo||"Não consegui ler a planilha.")}</p>`}
+  else if(!p.achouNome){tit=p.paboracha?"Paboracha: nenhuma cobrança":"Planilha: seu nome não aparece"; corpo=`<p class="note">${p.paboracha?"Nenhuma cobrança desta CEG no Paboracha.":"Planilha lida, mas o seu nome não aparece nela."}</p>`}
+  else{tit=p.paboracha?`${onde}: ${plural(nl,"cobrança","cobranças")}`:`${onde}: ${plural(nl,"linha sua","linhas suas")}`;
+    corpo=p.abas.map(a=>`<div class="rdab"><b>${esc(a.aba||"planilha")}</b>${a.cabecalho?`<small>${esc(a.cabecalho)}</small>`:""}${a.linhas.map(l=>`<code>${esc(l)}</code>`).join("")}${a.mais?`<small>+ ${a.mais} ${a.mais===1?"linha":"linhas"}</small>`:""}</div>`).join("")}
+  const g=rdAtual(), aberto=r.key in rd.ab?rd.ab[r.key]:!!(g&&g.rs.length===1);
+  return `<details class="rdpl" data-rdpl="${esc(r.key)}"${aberto?" open":""}><summary>${esc(tit)}</summary>${corpo}${link}</details>`;
 }
-function rdCega(r){
-  const p=rd.plan[r.key], d=r.doc, gom=gomDe(r), ond=rdOndeOlhar(r);
-  const dv=r.contas.filter(devo), ab=r.contas.filter(c=>ABERTA.includes(c.status)).sort(byPrazo);
+// cartão de uma CEG dentro da comunidade
+function rdCard(r,g){
+  const p=rd.plan[r.key], dv=r.contas.filter(devo), ab=r.contas.filter(c=>ABERTA.includes(c.status)).sort(byPrazo);
   const achou=id=>{const x=p&&p.cobrancas&&p.cobrancas.find(c=>c.id===id); return x?x.achou:null};
   const fs=FASES.filter(f=>f[0]!=="fora").map(f=>[f,r.itens.filter(i=>faseDe(i.status)===f[0])]).filter(x=>x[1].length);
   const cobRow=c=>{const n=daysTo(c.prazo), a=achou(c.id); return `<li class="rdrow"><span class="tx"><span class="t">${esc(c.referente||c.tipo||"Cobrança")}</span><span class="s">${typeof c.valor==="number"?brl(c.valor):"sem valor"} · ${c.prazo?(n<0?`venceu há ${plural(-n,"dia","dias")}`:`vence ${fdd(c.prazo)}`):"sem prazo"} · ${esc(c.status)}${a===true?` · <b class="okt">na planilha</b>`:a===false?` · <b class="gt">não achei na planilha</b>`:""}</span></span>${devo(c)?`<button class="btn sm pri" data-cst="${esc(c.id)}|Paga" type="button">Paguei</button>`:""}</li>`};
-  const total=dv.reduce((s,c)=>s+(c.valor||0),0);
   const pago=r.contas.filter(c=>c.status==="Paga"&&rd.devoIni.has(c.id));
-  return `<div class="origem">${grpAv(d,r.com,"lg")}<span><b>${esc(r.lbl||r.nome)}</b><small>${esc(confTxt(r))}</small></span></div>
-  <p style="margin:0 0 12px">${gomBtn(gom,r.com)}</p>
-  <h3 class="rdh">O que está anotado</h3>
-  ${ab.length?`<ul class="rdl">${ab.map(cobRow).join("")}</ul>${dv.length?`<p class="rdtot">Devo nesta CEG: <b>${total?brl(total):"sem valor"}</b>${semValor(dv)&&total?` + ${plural(semValor(dv),"sem valor","sem valor")}`:""}</p>`:""}`:`<p class="note">Nenhuma cobrança aberta.${pago.length?` Você pagou ${plural(pago.length,"conta","contas")} agora.`:""}</p>`}
-  ${fs.length?`<div class="rdfs">${fs.map(([f,its])=>`<div class="rdf"><span class="pill ${FTONE[f[0]]}">${esc(FLBL[f[0]]||f[1])} · ${its.length}</span><span class="rdn">${esc(its.slice(0,4).map(i=>[i.item,i.membro].filter(Boolean).join(" · ")).join(" · "))}${its.length>4?` e mais ${its.length-4}`:""}</span></div>`).join("")}</div>`:`<p class="note">Nenhum item andando nesta CEG.</p>`}
-  <h3 class="rdh">A planilha diz hoje</h3>${rdPlanHtml(r,p)}
-  <h3 class="rdh">Onde olhar</h3><p class="rdonde">${ond.grupo?av("grp",ond.n,"xs"):av("com",r.com,"xs")}<span>${ond.grupo?`grupo <b>${esc(ond.n)}</b>`:`<b>${esc(ond.n)}</b>`} · comunidade ${esc(nomeCom(r.com)||"sem comunidade")}</span></p>
-  ${rd.nov?rdNovidade(r):""}`;
+  const variasGoms=new Set(g.rs.map(gomDe)).size>1;
+  return `<section class="rdc" data-rdc="${esc(r.key)}"><div class="origem">${grpAv(r.doc,r.com,"sm")}<span><b>${esc(r.lbl||r.nome)}</b><small>${esc(confTxt(r))}</small></span></div>
+  ${variasGoms?`<p class="rdg">${gomBtn(gomDe(r),r.com)}</p>`:""}
+  ${ab.length?`<ul class="rdl">${ab.map(cobRow).join("")}</ul>${dv.length>1&&!semValor(dv)?`<div class="actions" style="margin:8px 0 0"><button class="btn sm" data-liq="${esc(r.key)}" type="button">Paguei tudo: ${brl(dv.reduce((s,c)=>s+c.valor,0))}</button></div>`:""}`:`<p class="note">Nenhuma cobrança aberta.${pago.length?` Você pagou ${plural(pago.length,"conta","contas")} agora.`:""}</p>`}
+  ${fs.length?`<div class="rdfs">${fs.map(([f,its])=>`<div class="rdf"><span class="pill ${FTONE[f[0]]}">${esc(FLBL[f[0]]||f[1])} · ${its.length}</span><span class="rdn">${esc(its.slice(0,4).map(i=>[i.item,i.membro].filter(Boolean).join(" · ")).join(", "))}${its.length>4?` e mais ${its.length-4}`:""}</span></div>`).join("")}</div>`:""}
+  ${rdPlanHtml(r,p)}</section>`;
 }
-function rdNovidade(r){
+// grupos pra abrir no WhatsApp, sem repetir: cada um com as CEGs que são faladas nele
+function rdOnde(g){
+  const m=new Map(), padrao=(gruposDe(g.com).find(x=>!x.arquivado)||{}).nome||"";
+  g.rs.forEach(r=>{const n=(r.doc&&r.doc.grupo)||padrao; if(!m.has(n))m.set(n,[]); m.get(n).push(r.lbl||r.nome)});
+  return `<h3 class="rdh">Onde olhar</h3><ul class="rdl">${[...m].map(([n,cs])=>`<li class="rdonde">${n?av("grp",n,"xs"):av("com",g.com,"xs")}<span><b>${esc(n||(g.com?"grupo da "+nomeCom(g.com):"grupo da CEG"))}</b>${g.rs.length>1?`<small>${esc(cs.join(", "))}</small>`:""}</span></li>`).join("")}</ul>`;
+}
+function rdNovidade(g){
   const veio=sh.busy||sh.erro||sh.res;
   return `<h3 class="rdh">Tem novidade</h3>
-  ${veio?"":`<p class="lede" style="margin:0 0 8px">Cole a mensagem da GOM ou mande o print. O robô só sugere; você aceita ou descarta.</p>
+  ${veio?"":`<p class="lede" style="margin:0 0 8px">Cole a mensagem da GOM ou mande o print. ${g.rs.length>1?"O robô descobre de qual CEG é e só sugere":"O robô só sugere"}; você aceita ou descarta.</p>
   <textarea id="rdt" class="rdta" rows="4" placeholder="Cole aqui a mensagem do grupo" aria-label="Mensagem da GOM">${esc(rd.txt)}</textarea>
   <div class="actions" style="margin:8px 0 0"><label class="btn fileb">${rd.img?"Print: "+esc(rd.img.name.slice(0,22)):"Escolher print"}<input type="file" accept="image/*" id="rdi" aria-label="Escolher print"></label><button class="btn pri" data-rdler type="button">Ler</button></div>`}
   ${veio?shareSheet():""}
-  <div class="actions" style="margin:12px 0 0"><button class="btn pri" data-rdnada="anotei" type="button">Pronto, anotei</button><button class="btn" data-rdnovx type="button">Voltar</button></div>`;
+  ${veio&&!sh.busy?`<div class="actions" style="margin:12px 0 0"><button class="btn" data-rdoutra type="button">Ler outra mensagem</button></div>`:""}
+  <div class="actions" style="margin:12px 0 0"><button class="btn pri" data-rdnada="anotei" type="button" ${sh.busy?"disabled":""}>Pronto, anotei</button><button class="btn" data-rdnovx type="button">Voltar</button></div>`;
 }
 function rodadaSheet(){
   if(!rd.ordem.length&&rd.i<0){
-    return `<p class="lede">Nenhuma CEG pra conferir agora.</p>${rd.hojeJa?`<p class="note">${plural(rd.hojeJa,"CEG já foi conferida hoje","CEGs já foram conferidas hoje")}.</p>`:""}<div class="actions"><button class="btn" data-rdfechar type="button">Fechar</button></div>`;
+    return `<p class="lede">Nenhuma comunidade pra conferir agora.</p>${rd.hojeJa?`<p class="note">${plural(rd.hojeJa,"CEG já foi conferida hoje","CEGs já foram conferidas hoje")}.</p>`:""}<div class="actions"><button class="btn" data-rdfechar type="button">Fechar</button></div>`;
   }
+  const nomes=g=>{const rs=rdCegs(g); return esc(rs.map(r=>r.lbl||r.nome).slice(0,3).join(", "))+(rs.length>3?` e mais ${rs.length-3}`:"")};
+  const li=g=>`<li><div class="row" style="cursor:default">${av("com",g.com,"sm")}<span class="tx"><span class="t">${esc(rdNome(g.com))}</span><span class="s">${nomes(g)}</span></span><span class="v">${plural(g.keys.length,"CEG","CEGs")}</span></div></li>`;
   if(rd.i<0){
-    const byCom=new Map(); rd.ordem.map(k=>cegs().find(x=>x.key===k)).filter(Boolean).forEach(r=>{const k=r.com||""; if(!byCom.has(k))byCom.set(k,[]); byCom.get(k).push(r)});
     const k=contas();
-    return `<p class="lede" style="margin:0 0 10px">Uma CEG por vez, comunidade por comunidade. As com cobrança, com a GOM no Brasil ou com envio liberado vêm primeiro.</p>
-    <div class="rdsum"><b>${plural(rd.ordem.length,"CEG","CEGs")}</b><span>em ${plural(byCom.size,"comunidade","comunidades")} · devo ${brl(k.soma(k.devoL))}</span></div>
+    return `<p class="lede" style="margin:0 0 10px">Uma comunidade por vez, com todas as CEGs dela juntas. As com cobrança, com a GOM no Brasil ou com envio liberado vêm primeiro.</p>
+    <div class="rdsum"><b>${plural(rd.ordem.length,"comunidade","comunidades")}</b><span>${plural(rdNCegs(rd.ordem),"CEG","CEGs")} · devo ${brl(k.soma(k.devoL))}</span></div>
     ${rd.hojeJa?`<p class="note">${plural(rd.hojeJa,"CEG já foi conferida hoje e ficou de fora","CEGs já foram conferidas hoje e ficaram de fora")}.</p>`:""}
-    <div class="panel"><ul class="rows">${[...byCom].map(([com,rs])=>`<li><div class="row" style="cursor:default">${av("com",com,"sm")}<span class="tx"><span class="t">${esc(nomeCom(com)||"Sem comunidade")}</span><span class="s">${esc(rs.map(r=>r.lbl||r.nome).slice(0,3).join(", "))}${rs.length>3?` e mais ${rs.length-3}`:""}</span></span><span class="v">${rs.length}</span></div></li>`).join("")}</ul></div>
+    <div class="panel"><ul class="rows">${rd.ordem.map(li).join("")}</ul></div>
     <div class="actions stick"><button class="btn pri" data-rdgo type="button" style="width:100%;min-height:52px">Começar</button></div>`;
   }
-  const r=rdAtual();
-  if(!r){
-    const r2=rd.ordem.map(k=>cegs().find(x=>x.key===k)).filter(Boolean), st=k=>r2.filter(x=>rd.feitos[x.key]===k), nada=st("nada"), nov=st("novidade"), pul=st("pulou"), nao=r2.filter(x=>!rd.feitos[x.key]);
+  const g=rdAtual();
+  if(!g){
+    const st=k=>rd.ordem.filter(x=>rd.feitos[x.com]===k), nada=st("nada"), nov=st("novidade"), resta=[...st("pulou"),...rd.ordem.filter(x=>!rd.feitos[x.com])], ok=[...nada,...nov];
     const k=contas(), deve=k.soma(k.devoL), pagas=k.pagas.filter(c=>rd.devoIni.has(c.id));
-    const li=x=>`<li><div class="row" style="cursor:default">${grpAv(x.doc,x.com,"sm")}<span class="tx"><span class="t">${esc(x.lbl||x.nome)}</span><span class="s">${gomTag(gomDe(x),x.com)}</span></span></div></li>`;
-    return `<div class="rdsum big"><span>CEGs conferidas</span><b>${nada.length+nov.length} de ${r2.length}</b></div>
+    return `<div class="rdsum big"><span>Comunidades conferidas</span><b>${ok.length} de ${rd.ordem.length}</b><span>${plural(rdNCegs(ok),"CEG","CEGs")}</span></div>
     <div class="hero" style="margin:12px 0"><div class="big">${brl(deve)}</div><span class="pill ${deve?"late":"ok"}">${deve?"devo no total":"nada a pagar"}</span></div>
     <dl class="kv"><dt>Sem novidade</dt><dd>${nada.length}</dd><dt>Com novidade</dt><dd>${nov.length}</dd><dt>Pagas agora</dt><dd>${pagas.length?`${pagas.length} (${brl(pagas.reduce((s,c)=>s+(c.valor||0),0))})`:"0"}</dd>${rd.deveIni!==deve?`<dt>Devia no começo</dt><dd>${brl(rd.deveIni)}</dd>`:""}</dl>
-    ${pul.length+nao.length?`<h3 class="rdh">Ficaram pra depois</h3><div class="panel"><ul class="rows">${[...pul,...nao].map(li).join("")}</ul></div>`:`<p class="note">Rodada completa. Nada ficou pra depois.</p>`}
+    ${resta.length?`<h3 class="rdh">Ficaram pra depois</h3><div class="panel"><ul class="rows">${resta.map(li).join("")}</ul></div>`:`<p class="note">Rodada completa. Nada ficou pra depois.</p>`}
     <div class="actions stick">${rd.hist.length?`<button class="btn" data-rddesf type="button">Desfazer a última</button>`:""}<button class="btn pri" data-rdfechar type="button">Fechar</button></div>`;
   }
-  rdBusca(r);
-  const dv=r.contas.filter(devo), pc=(rd.i+1)/rd.ordem.length*100;
+  rdBusca(g.rs);
+  const n=g.rs.length, dv=g.rs.flatMap(r=>r.contas.filter(devo)), total=dv.reduce((s,c)=>s+(c.valor||0),0), sv=semValor(dv), pc=(rd.i+1)/rd.ordem.length*100;
+  const goms=[...new Set(g.rs.map(gomDe))], fora=cegs().filter(r=>r.com===g.com&&r.aberta&&confDias(r)===0&&!g.rs.some(x=>x.key===r.key));
   return `<div class="rdp"><span>${rd.i+1} de ${rd.ordem.length}</span><span class="bar"><i style="width:${pc}%"></i></span><button class="btn sm" data-rdfim type="button">Encerrar</button></div>
-  ${rdCega(r)}
-  ${rd.nov?"":`<div class="rdact"><button class="btn pri" data-rdnada="nada" type="button">Nada novo</button><button class="btn" data-rdnov type="button">Tem novidade</button>
-    ${dv.length?`<button class="btn" ${dv.length===1?`data-cst="${esc(dv[0].id)}|Paga"`:`data-liq="${esc(r.key)}"`} ${dv.length>1&&semValor(dv)?"disabled":""} type="button">${dv.length>1?"Paguei tudo":"Paguei"}</button>`:`<span></span>`}
+  <div class="origem">${av("com",g.com,"lg")}<span><b>${esc(rdNome(g.com))}</b><small>${plural(n,"CEG","CEGs")} pra conferir${dv.length?` · devo ${total?brl(total):""}${total&&sv?" + ":""}${sv?`${sv} sem valor`:""}`:" · nada a pagar"}</small></span></div>
+  ${goms.length===1?`<div class="rdgs">${gomBtn(goms[0],g.com)}</div>`:""}
+  ${rd.nov?rdNovidade(g):""}
+  ${rdOnde(g)}
+  <h3 class="rdh">${n>1?`As ${n} CEGs`:"A CEG"}</h3>
+  ${g.rs.map(r=>rdCard(r,g)).join("")}
+  ${fora.length?`<p class="note">Já ${fora.length>1?"conferidas":"conferida"} hoje: ${esc(fora.map(r=>r.lbl||r.nome).join(", "))}.</p>`:""}
+  ${rd.nov?"":`<div class="rdact"><button class="btn pri" data-rdnada="nada" type="button">${n>1?`Nada novo nas ${n} CEGs`:"Nada novo"}</button><button class="btn" data-rdnov type="button">Tem novidade</button>
     <button class="btn" data-rdpular type="button">Pular</button>
     ${rd.hist.length?`<button class="btn sm rdund" data-rddesf type="button">Desfazer</button>`:""}</div>`}`;
 }
 const rdRe=()=>{if(sheetFn===rodadaSheet){$("#shB").innerHTML=rodadaSheet();$("#shB").scrollTop=0;lazy()}};
-async function rdMarcar(como){ // como: nada | novidade | pulou
-  const r=rdAtual(); if(!r)return;
-  const h={key:r.key,i:rd.i,feito:rd.feitos[r.key],id:"",prev:undefined};
+const rdSoft=()=>{if(sheetFn===rodadaSheet&&!$("#shB").contains(document.activeElement)){const sc=$("#shB").scrollTop;$("#shB").innerHTML=rodadaSheet();$("#shB").scrollTop=sc;lazy()}};
+const rdFoco=()=>setTimeout(()=>{const t=$("#rdt");if(t)t.focus()},50);
+const rdLimpa=()=>{rd.nov=false;rd.txt="";rd.img=null;Object.assign(sh,{busy:false,erro:"",res:null})};
+// devolve as CEGs ao que eram; o que não deu pra devolver fica na lista
+async function rdVolta(docs){
+  while(docs.length){const d=docs[docs.length-1]; if(d.criada)await db.doc("cegs/"+d.id).delete(); else await db.doc("cegs/"+d.id).update({conferidoEm:d.prev}); docs.pop()}
+}
+async function rdMarcar(como){ // como: nada | novidade | pulou (vale pra todas as CEGs da comunidade na tela)
+  const g=rdAtual(); if(!g||rd.busy)return;
+  const h={com:g.com,docs:[]};
   if(como!=="pulou"){
     if(!db||!canWrite){toast("Sem permissão pra gravar");return}
-    if(r.doc){const id=cegIdOf(r.doc); if(!id){toast("Não achei essa CEG pra gravar");return}
-      h.id=id; h.prev=r.doc.conferidoEm===undefined?null:r.doc.conferidoEm;
-      try{await db.doc("cegs/"+id).update({conferidoEm:isoToday()})}catch(e){toast("Não deu pra salvar; tente de novo");return}}
-    else{ // CEG que só existia nos itens: cadastra na hora (desfazer apaga)
-      try{const n=await db.collection("cegs").add({nome:r.nome,comunidade:r.com,conferidoEm:isoToday()}); h.id=n.id; h.criada=true}catch(e){toast("Não deu pra salvar; tente de novo");return}}
+    rd.busy=true;
+    try{for(const r of g.rs){
+      if(r.doc){const id=cegIdOf(r.doc); if(!id)throw new Error("sem id"); const prev=r.doc.conferidoEm===undefined?null:r.doc.conferidoEm;
+        await db.doc("cegs/"+id).update({conferidoEm:isoToday()}); h.docs.push({id,prev})}
+      else{ // CEG que só existia nos itens: cadastra na hora (desfazer apaga)
+        const n=await db.collection("cegs").add({nome:r.nome,comunidade:r.com,conferidoEm:isoToday()}); h.docs.push({id:n.id,criada:true})}
+    }}catch(e){try{await rdVolta(h.docs);toast("Não deu pra salvar; tente de novo")}catch(err){toast("Salvou só uma parte; tente de novo")} rd.busy=false; return}
+    rd.busy=false;
   }
-  rd.feitos[r.key]=como; rd.hist.push(h); rd.i++; rdSalvar(); rd.nov=false; rd.txt=""; rd.img=null; Object.assign(sh,{busy:false,erro:"",res:null});
-  rdRe();
+  rd.feitos[g.com]=como; rd.hist.push(h); rd.i++; rdSalvar(); rdLimpa(); rdRe();
 }
 async function rdDesfazer(){
-  const h=rd.hist.pop(); if(!h)return;
-  if(h.id){try{if(h.criada)await db.doc("cegs/"+h.id).delete(); else await db.doc("cegs/"+h.id).update({conferidoEm:h.prev})}catch(e){rd.hist.push(h);toast("Não deu pra desfazer");return}}
-  if(h.feito===undefined)delete rd.feitos[h.key]; else rd.feitos[h.key]=h.feito;
-  rd.i=h.i; rd.nov=false; rdSalvar(); toast("Desfeito"); rdRe();
+  const h=rd.hist[rd.hist.length-1]; if(!h||rd.busy)return;
+  rd.busy=true;
+  try{await rdVolta(h.docs)}catch(e){rd.busy=false;rdSalvar();toast("Não deu pra desfazer");return}
+  rd.busy=false; rd.hist.pop(); delete rd.feitos[h.com];
+  rd.i=rd.ordem.findIndex(g=>g.com===h.com); rdSalvar(); rdLimpa(); toast("Desfeito"); rdRe();
 }
 async function rdLer(){
-  const texto=(rd.txt||"").trim(), r=rdAtual(); if(!r)return;
+  const texto=(rd.txt||"").trim(), g=rdAtual(); if(!g)return;
   if(!texto&&!rd.img){toast("Cole a mensagem ou escolha um print");return}
-  Object.assign(sh,{texto,nome:rd.img?rd.img.name:"",imagem:rd.img,busy:false,erro:"",res:null,escolha:null});
-  const id=r.doc?cegIdOf(r.doc):"";
-  shEnviar({texto,nomeArquivo:rd.img?rd.img.name:"",cegForcada:id?"ceg-"+id:r.nome,...(rd.img?{imagem:await imagemParaIA(rd.img)}:{})});
+  Object.assign(sh,{texto,nome:rd.img?rd.img.name:"",imagem:rd.img,busy:false,erro:"",res:null,escolha:null,onde:null});
+  // com uma CEG só aberta na comunidade não tem dúvida; com várias, o robô escolhe entre as de lá
+  const abertas=cegs().filter(r=>r.com===g.com&&(r.aberta||g.rs.some(x=>x.key===r.key))), r=abertas[0], id=r&&r.doc?cegIdOf(r.doc):"";
+  sh.onde=abertas.length===1?{cegForcada:id?"ceg-"+id:r.nome}:g.com?{comunidade:g.com}:{};
+  shEnviar({texto,nomeArquivo:sh.nome,...sh.onde,...(rd.img?{imagem:await imagemParaIA(rd.img)}:{})});
 }
 
 // ---------- Compartilhar do WhatsApp (app instalado no celular) ----------
@@ -1959,7 +2011,7 @@ function shareSheet(){
   ${r.ceg&&typeof r.totalDevido==="number"?`<div class="hero"><div class="big">${brl(r.totalDevido)}</div><span class="pill ${r.totalDevido?"late":"ok"}">${r.totalDevido?"você deve nesta CEG":"nada a pagar nesta CEG"}</span></div>${r.semValor?`<p class="note">+ ${plural(r.semValor,"cobrança sem valor","cobranças sem valor")}. Não entram na soma.</p>`:""}`:""}
   ${r.ceg&&r.ceg.planilha?`<p class="note">${r.ceg.planilha.erro?"Planilha: não consegui ler.":r.ceg.planilha.abas.length?"Conferido na planilha: "+esc(r.ceg.planilha.abas.join(", ")):"Planilha lida, mas seu nome não aparece nela."}</p>`:""}
   ${r.ceg?`<p class="note">Onde olhar: ${esc(r.ceg.ondeOlhar||"grupo da CEG")}</p>`:""}
-  ${!r.ceg&&(r.candidatas||[]).length>1?`<p class="lede">${esc(r.pergunta||"De qual CEG é?")}</p><div class="actions">${r.candidatas.slice(0,3).map(x=>`<button class="btn" data-shceg="${esc(x.id)}" type="button">${esc(x.nome)}</button>`).join("")}</div>`:!r.ceg?`<p class="note">${esc(r.pergunta||"Não achei de qual CEG é.")}</p>`:""}
+  ${!r.ceg&&(r.candidatas||[]).length>1?`<p class="lede">${esc(r.pergunta||"De qual CEG é?")}</p><div class="actions">${r.candidatas.slice(0,sh.onde?8:3).map(x=>`<button class="btn" data-shceg="${esc(x.id)}" type="button">${esc(x.nome)}</button>`).join("")}</div>`:!r.ceg?`<p class="note">${esc(r.pergunta||"Não achei de qual CEG é.")}</p>`:""}
   ${pend.length?pend.map(reg).join(""):r.ceg?`<p class="note">Nada novo: o app já está igual.</p>`:""}
   ${pend.length>1&&pronto?`<div class="actions stick"><button class="btn pri" data-shall="${esc(r.id)}" type="button">Aceitar as ${pend.length}</button></div>`:""}`;
 }
@@ -1974,7 +2026,7 @@ async function shEnviar(corpo){
 }
 function shRe(){if(sheetFn===shareSheet)$("#shB").innerHTML=shareSheet(); else if(sheetFn===rodadaSheet){const sc=$("#shB").scrollTop;$("#shB").innerHTML=rodadaSheet();$("#shB").scrollTop=sc}}
 function abrirCompartilhado({texto="",nome="",imagem=null}){
-  Object.assign(sh,{texto,nome,imagem,busy:false,erro:"",res:null,escolha:null});
+  Object.assign(sh,{texto,nome,imagem,busy:false,erro:"",res:null,escolha:null,onde:null});
   if(imagem&&!texto.trim()){sh.escolha=imagem}
   openSheet("Compartilhado",shareSheet);
   if(!sh.escolha)shEnviar({texto,nomeArquivo:nome});
@@ -2021,17 +2073,18 @@ document.addEventListener("click",async e=>{
   if(ds.gomenv){const k=ds.gomenv, [g,com]=k.split("\u0001"); if(!gomResumo(g,com).lib.length){toast("Nada com envio liberado nesta GOM");return}
     const ev=list("envios").find(x=>x.status==="A pedir"&&gomNome(x.gom)===gomNome(g)&&(x.comunidade||"")===(com||"")), id=ev?ev.id:"novo:"+k;
     const f=()=>envioSheet(id,k); if(sheetFn){$("#shT").textContent="Montar envio";sheetFn=f;$("#shB").innerHTML=f();lazy();$("#shB").scrollTop=0}else openSheet("Montar envio",f); return}
-  if(ds.rdini!=null){rdIniciar();return}
+  if(ds.rdini!=null){rdIniciar(ds.rdcom);return}
   if(ds.rdgo!=null){rd.i=0;rdSalvar();rdRe();return}
   if(ds.rdnada){await rdMarcar(ds.rdnada==="anotei"?"novidade":"nada");return}
-  if(ds.rdnov!=null){rd.nov=true;rdRe();setTimeout(()=>{const t=$("#rdt");if(t)t.focus()},50);return}
-  if(ds.rdnovx!=null){rd.nov=false;Object.assign(sh,{busy:false,erro:"",res:null});rdRe();return}
+  if(ds.rdnov!=null){rd.nov=true;rdRe();rdFoco();return}
+  if(ds.rdnovx!=null){rdLimpa();rdRe();return}
+  if(ds.rdoutra!=null){rdLimpa();rd.nov=true;rdRe();rdFoco();return}
   if(ds.rdpular!=null){await rdMarcar("pulou");return}
   if(ds.rddesf!=null){await rdDesfazer();return}
   if(ds.rdfim!=null){rd.i=rd.ordem.length;rd.nov=false;rdSalvar();rdRe();return}
   if(ds.rdler!=null){await rdLer();return}
   if(ds.rdfechar!=null){closeSheet();return}
-  if(ds.conferi){const r=cegs().find(x=>x.key===ds.conferi); if(!r||!r.doc)return; await setMany([["cegs",cegIdOf(r.doc),{conferidoEm:isoToday()}]],"CEG conferida hoje"); return}
+  if(ds.conferi!=null){const rs=semConferir().map(x=>x.r).filter(r=>r.com===ds.conferi); if(!rs.length)return; await setMany(rs.map(r=>["cegs",cegIdOf(r.doc),{conferidoEm:isoToday()}]),`${plural(rs.length,"CEG conferida","CEGs conferidas")} hoje`); return}
   if(ds.go){if(ds.cf){ui.cf=CFALIAS[ds.cf]||ds.cf;ui.cn=240}go(ds.go);return}
   if(ds.href){location.href=ds.href;return}
   if(ds.cf!=null){ui.cf=CFALIAS[ds.cf]||ds.cf;ui.cn=240;save();render();return}
@@ -2057,7 +2110,7 @@ document.addEventListener("click",async e=>{
   if(ds.gc!=null){ui.gc=ds.gc;render();window.scrollTo(0,0);return}
   if(ds.shesc){const f=sh.escolha; if(!f)return; if(ds.shesc==="cards"){sh.escolha=null;abrirPrint("",f)}else{sh.escolha=null;shEnviar({texto:"",nomeArquivo:f.name,imagem:await imagemParaIA(f)})} return}
   if(ds.shceg){shEnviar({texto:sh.texto,nomeArquivo:sh.nome,cegForcada:ds.shceg,...(sh.imagem?{imagem:await imagemParaIA(sh.imagem)}:{})});return}
-  if(ds.shnovo!=null){shEnviar({texto:sh.texto,nomeArquivo:sh.nome,...(sh.imagem?{imagem:await imagemParaIA(sh.imagem)}:{})});return}
+  if(ds.shnovo!=null){shEnviar({texto:sh.texto,nomeArquivo:sh.nome,...sh.onde,...(sh.imagem?{imagem:await imagemParaIA(sh.imagem)}:{})});return}
   if(ds.shall){await caixaTodasDe(ds.shall,b);return}
   if(ds.mg!=null){ui.mg=ds.mg;render();return}
   if(ds.me!=null){ui.me=ds.me;render();return}
@@ -2149,6 +2202,7 @@ document.addEventListener("click",async e=>{
 $("#scrim").addEventListener("click",closeSheet);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheetFn)closeSheet()});
 let qt=null;
+document.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.rdpl; if(k!=null&&e.target.isConnected)rd.ab[k]=e.target.open},true);
 document.addEventListener("input",e=>{
   const id=e.target.id;
   if(id==="cq"||id==="gq"){clearTimeout(qt);qt=setTimeout(()=>{ui[id]=e.target.value;const pos=e.target.selectionStart;render();const el=$("#"+id);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(err){}}},180);return}
