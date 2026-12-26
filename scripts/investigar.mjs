@@ -48,6 +48,19 @@ export function acharCeg({ texto = "", nomeArquivo = "" }, t) {
   return out.sort((a, b) => b.pontos - a.pontos);
 }
 
+// Mensagem lida dentro de uma comunidade (rodada): só valem as CEGs de lá. Se a mensagem
+// cita uma pelo nome ou grupo, fica com ela; senão todas as abertas viram candidatas.
+export function cegsDaComunidade(fonte, t, nome) {
+  const ids = new Set(t.comunidades.filter((c) => norm(c.nome) === norm(nome)).map((c) => c.id));
+  const cegs = t.cegs.filter((c) => ids.has(c.comunidade_id));
+  const achadas = acharCeg(fonte, { ...t, cegs }), citadas = achadas.filter((x) => x.porque.some((p) => /^(grupo|nome)/.test(p)));
+  if (citadas.length) return citadas;
+  const vistas = new Set(achadas.map((x) => x.ceg.id));
+  const todas = [...achadas, ...cegs.filter((c) => !vistas.has(c.id)).map((ceg) => ({ ceg, pontos: 0, porque: ["da comunidade"] }))];
+  const abertas = todas.filter((x) => !FINAIS_CEG.test(x.ceg.status || ""));
+  return abertas.length ? abertas : todas;
+}
+
 // Dossiê de uma CEG: o que já existe no app sobre ela.
 export function dossie(c, t) {
   const com = t.comunidades.find((x) => x.id === c.comunidade_id);
@@ -137,10 +150,10 @@ Regras:
 - "trecho" é sempre citação literal. Não invente.`;
 
 // fonte: { texto, nomeArquivo, imagens }, docs: registros do app (tabela docs)
-export async function investigar({ texto: msg = "", nomeArquivo = "", imagens = [] }, docs, { nomes = [], hoje, cegForcada = null, maxCegs = 3 } = {}) {
+export async function investigar({ texto: msg = "", nomeArquivo = "", imagens = [] }, docs, { nomes = [], hoje, cegForcada = null, comunidade = "", maxCegs = 3 } = {}) {
   const { tabelas: t } = mapear(docs);
-  let cands = cegForcada ? [{ ceg: t.cegs.find((c) => c.id === cegForcada || c.nome === cegForcada), pontos: 999, porque: ["escolhida por ela"] }].filter((x) => x.ceg) : acharCeg({ texto: msg, nomeArquivo }, t);
-  cands = cands.slice(0, maxCegs);
+  let cands = cegForcada ? [{ ceg: t.cegs.find((c) => c.id === cegForcada || c.nome === cegForcada), pontos: 999, porque: ["escolhida por ela"] }].filter((x) => x.ceg) : comunidade ? cegsDaComunidade({ texto: msg, nomeArquivo }, t, comunidade) : acharCeg({ texto: msg, nomeArquivo }, t);
+  cands = cands.slice(0, comunidade ? 8 : maxCegs);
 
   // planilha citada na mensagem também entra
   const linkNaMsg = (msg.match(/https:\/\/docs\.google\.com\/spreadsheets\/d\/[\w-]+[^\s]*/) || [])[0];

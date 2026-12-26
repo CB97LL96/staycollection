@@ -25,21 +25,21 @@ export default async function handler(req, res) {
   if (!(await permitido(req))) return res.status(401).json({ erro: "Entre com a sua conta pra usar isto." });
   const owner = process.env.OWNER_ID;
   if (!owner || !process.env.SUPABASE_SERVICE_ROLE_KEY) return res.status(500).json({ erro: "Falta configurar OWNER_ID e SUPABASE_SERVICE_ROLE_KEY na Vercel." });
-  const { texto = "", nomeArquivo = "", imagem = null, cegForcada = null } = req.body || {};
+  const { texto = "", nomeArquivo = "", imagem = null, cegForcada = null, comunidade = "" } = req.body || {};
   if (!String(texto).trim() && !imagem) return res.status(400).json({ erro: "Mande um texto ou uma imagem." });
   if (imagem && !IMAGENS.includes(imagem.tipo)) return res.status(400).json({ erro: "Formato de imagem não suportado." });
   const fonte = String(texto).slice(0, 60000);
 
   try {
     // Mesma mensagem de novo: não lê outra vez (só vale sem escolha manual de CEG).
-    const hash = createHash("sha1").update(fonte).update(imagem ? imagem.dados : "").update(String(cegForcada || "")).digest("hex");
+    const hash = createHash("sha1").update(fonte).update(imagem ? imagem.dados : "").update(String(cegForcada || "")).update(comunidade ? "com:" + comunidade : "").digest("hex");
     const s = abrirStore({ owner }); // docs ou v2, conforme DATA_MODEL
     const igual = (await s.listar("caixa")).filter((x) => x.data.hash === hash && x.data.estado === "lida").slice(0, 1);
     if (igual.length) return res.status(200).json({ repetido: true, id: igual[0].id, resumo: igual[0].data.resumo || "", ceg: igual[0].data.ceg || null, totalDevido: igual[0].data.totalDevido ?? null, semValor: igual[0].data.semValor || 0, pergunta: "", registros: igual[0].data.registros || [] });
 
     const docs = await s.lerDocs(["comunidades", "cegs", "gruposwa", "cobrancas", "itens", "envios", "repasses"]);
     const nomes = (process.env.MEUS_NOMES || "").split(",").map((s) => s.trim()).filter(Boolean);
-    const r = await investigar({ texto: fonte, nomeArquivo, imagens: imagem ? [imagem] : [] }, docs, { nomes, hoje: hojeBR(), cegForcada });
+    const r = await investigar({ texto: fonte, nomeArquivo, imagens: imagem ? [imagem] : [] }, docs, { nomes, hoje: hojeBR(), cegForcada, comunidade: String(comunidade || "") });
     const registros = r.registros.map((x) => ({ ...x, estado: "pendente" }));
     const id = "app-" + Date.now().toString(36);
     await s.gravar("caixa", id, { origem: "whatsapp", recebidoEm: new Date().toISOString(), texto: fonte.slice(0, 2000), estado: "lida", hash, resumo: r.resumo, registros, ceg: r.ceg, totalDevido: r.totalDevido, semValor: r.semValor, candidatas: r.candidatas, pergunta: r.pergunta, fonte: imagem ? "" : fonte, arquivo: nomeArquivo });
