@@ -187,3 +187,27 @@ test("apagar a CEG deixa o item sem ligação, com o nome no documento", () => {
   const T2 = JSON.parse(JSON.stringify(T)); T2.cegs = T2.cegs.filter((c) => c.id !== "ceg-g1"); r.up.claims.forEach((x) => { T2.claims.find((c) => c.id === x.id).ceg_id = null; });
   assert.equal(paraDocs(T2).itens.get("i1").ceg, "Caixa 2 PHP");
 });
+
+test("as chaves do código são as mesmas do supabase/v2.sql", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { TABELAS, pkDe } = await import("./mapear.mjs");
+  const sql = readFileSync(new URL("../../supabase/v2.sql", import.meta.url), "utf8");
+  const chaves = {};
+  for (const [, t, corpo] of sql.matchAll(/create table if not exists (?:public\.)?(\w+)\s*\(([\s\S]*?)\n\);/gi)) {
+    const composta = corpo.match(/^\s*primary key \(([^)]+)\)/im), simples = corpo.match(/^\s*(\w+)[^\n]*primary key/im);
+    chaves[t] = (composta ? composta[1].split(",").map((c) => c.trim()) : [simples[1]]).filter((c) => c !== "owner");
+  }
+  for (const t of TABELAS) assert.deepEqual(pkDe(t), chaves[t], t);
+});
+
+test("o texto de GOMs da comunidade não muda quando uma CEG cita outra GOM", async () => {
+  const { paraDocs, escrever } = await import("./mapear.mjs");
+  const goms = "Nix @nix (envios, avisos); Miso / mika";
+  const { tabelas } = mapear([doc("comunidades", "c1", { nome: "Comunidade Azul", goms }), doc("cegs", "g1", { nome: "Caixa", comunidade: "Comunidade Azul", gom: "Franci" })]);
+  assert.deepEqual(tabelas.goms.map((g) => g.nome), ["Nix @nix (envios, avisos)", "Miso", "mika", "Franci"]);
+  const d = paraDocs(tabelas).comunidades.get("c1");
+  assert.equal(d.goms, goms);
+  // editar no app v2 continua valendo
+  const r = escrever("comunidades", "c1", { ...d, goms: "Nix" }, tabelas);
+  assert.equal(r.up.comunidades[0].legado.goms, "Nix");
+});

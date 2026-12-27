@@ -38,7 +38,8 @@ function valor(v) {
 }
 const SEM_PIX = /^(pix|pagarComo|pagarLink|pagarNota|compOnde|compLink|comprovante)$/;
 const semPix = (d) => Object.fromEntries(Object.entries(d || {}).filter(([k]) => !SEM_PIX.test(k)));
-const separarGoms = (s) => String(s ?? "").split(/\s*(?:,|;|\/|\+|&|\be\b)\s*/i).map((x) => x.trim()).filter(Boolean);
+// separador dentro de parênteses não conta: "Nix (envios, avisos)" é uma GOM só
+const separarGoms = (s) => String(s ?? "").split(/\s*(?:,|;|\/|\+|&|\be\b)(?![^()]*\))\s*/i).map((x) => x.trim()).filter(Boolean);
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const arr = (v) => (Array.isArray(v) ? v : []);
 const hojeISO = () => new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);
@@ -48,7 +49,7 @@ const TABELAS = ["comunidades", "goms", "grupos_wa", "cegs", "claims", "itens", 
 // ordem de gravação (quem é referenciado vem antes); apagar usa a ordem inversa
 const ORDEM = ["comunidades", "goms", "grupos_wa", "cegs", "claims", "itens", "item_status", "cobrancas", "envios", "provas", "sugestoes", "quadros", "binder_meta", "posse", "card_fotos", "cards_novos", "meta", "avulsos"];
 // chave primária de cada tabela (sem o dono)
-const PK = { binder_meta: [], posse: ["card_id"], card_fotos: ["card_id"], meta: ["chave"], avulsos: ["col", "id"] };
+const PK = { binder_meta: [], posse: ["card_id"], card_fotos: ["card_id"], meta: ["chave"], avulsos: ["col", "id"], cobranca_itens: ["cobranca_id", "item_id"], envio_itens: ["envio_id", "item_id"] };
 const pkDe = (tab) => PK[tab] || ["id"];
 const pkVal = (tab, row) => pkDe(tab).map((k) => row[k]).join("\u0001") || "_";
 // coleção do app -> tabelas que ela lê (pra recalcular só o que mudou)
@@ -367,7 +368,8 @@ function paraDocs(T0, quais) {
       const d = { ...(r.legado || {}) }; d.nome = r.nome;
       ov(d, "apelido", r.apelido, igTxt); ov(d, "situacao", r.situacao, igTxt); ov(d, "sigla", r.sigla, igTxt); ov(d, "cor", r.cor, igTxt); ov(d, "obs", r.notas, igTxt);
       const gs = lista("goms").filter((x) => x.comunidade_id === r.id).map((x) => x.nome);
-      if (gs.length) { const a = separarGoms(d.goms).map(norm).sort(), b = gs.map(norm).sort(); if (!eq(a, b)) d.goms = gs.join(" e "); }
+      // o texto que ela escreveu vale como está; a GOM citada numa CEG não entra nele. Só monta o texto quando não há documento
+      if (gs.length && !r.legado) d.goms = gs.join(" e ");
       pegaTrav(d, r); out.comunidades.set(idDoc("com-", r.id), d);
     }
   }

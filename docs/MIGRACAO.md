@@ -128,3 +128,12 @@ O catálogo (`catalogo_itens`, `catalogo_eventos`, `catalogo_loja`) já era sepa
 O `npm run e2e:v2` falhava na tela **Rodada**, mas o app estava certo: a ordem das comunidades é a mesma nos dois modelos.
 O teste simulava uma gravação com falha de um jeito que só funcionava no modelo antigo; no v2 a falha não acontecia e a rodada seguia em frente.
 Agora a falha simulada (`window.__falha`, em `scripts/e2e/banco-falso.js`) passa pelo caminho real de gravação dos dois modelos.
+
+## Conferido com os dados reais, sem gravar (27/12/2026)
+
+O relatório (passo 3) e uma verificação só em memória acharam dois defeitos, já corrigidos:
+
+- o `verificar-v2` parava com erro nas tabelas `cobranca_itens` e `envio_itens`;
+- o texto de GOMs de 11 comunidades era reescrito no v2 (juntava as GOMs citadas nas CEGs).
+
+Depois da correção, tudo igual. Falta: passo 4 (gravar), 5 e 6.
