@@ -12,11 +12,13 @@ const ex=window.__seedExtra||{}; for(const c in ex)seed[c]={...(seed[c]||{}),...
 const store={}; const subs={};
 for(const c in seed){store[c]=new Map(Object.entries(seed[c]).map(([k,v])=>[k,JSON.parse(JSON.stringify(v))]));subs[c]=new Set()}
 const fire=c=>{(subs[c]||[]).forEach(f=>f())};
+// testes simulam uma gravação que falha com window.__falha={col:"cegs",id:"g6"} (null desliga); vale nos dois modelos (no v2 a linha é "ceg-g6")
+const falha=(c,id)=>{const f=window.__falha;return !!f&&f.col===c&&(id===f.id||id==="ceg-"+f.id)};
 const snap=c=>({docs:[...(store[c]||new Map())].map(([id,d])=>({id,data:()=>d}))});
 
 const db={
  collection:c=>{store[c]=store[c]||new Map();subs[c]=subs[c]||new Set();return{limit(){return this},onSnapshot(cb){const f=()=>cb(snap(c));subs[c].add(f);setTimeout(f,0);return()=>subs[c].delete(f)},async add(d){const id=hex(10);store[c].set(id,d);fire(c);return{id}}}},
- doc:p=>{const i=p.indexOf("/"),c=p.slice(0,i),id=p.slice(i+1);store[c]=store[c]||new Map();return{async set(d){store[c].set(id,d);fire(c)},async update(pt){store[c].set(id,{...store[c].get(id),...pt});fire(c)},async delete(){store[c].delete(id);fire(c)}}}
+ doc:p=>{const i=p.indexOf("/"),c=p.slice(0,i),id=p.slice(i+1);store[c]=store[c]||new Map();return{async set(d){if(falha(c,id))throw new Error("falha");store[c].set(id,d);fire(c)},async update(pt){if(falha(c,id))throw new Error("falha");store[c].set(id,{...store[c].get(id),...pt});fire(c)},async delete(){store[c].delete(id);fire(c)}}}
 };
 const V2=window.__MODELO==="v2";
 if(!V2){
@@ -44,7 +46,7 @@ window.__aplicados=[];
 const sbFalso={
   auth:{getSession:async()=>({data:{session:{access_token:"t"}}}),signInWithOAuth:async()=>({})},
   from:tab=>({select(){const q={order(){return q},range:async(a,b)=>({data:[...T[tab].values()].slice(a,b+1),error:null})};return q}}),
-  rpc:async(nome,args)=>{if(nome!=="v2_aplicar")return{error:{message:"rpc desconhecida"}};window.__aplicados.push(args.p);try{aplicar(args.p)}catch(e){return{error:{message:e.message}}}return{error:null}},
+  rpc:async(nome,args)=>{if(nome!=="v2_aplicar")return{error:{message:"rpc desconhecida"}};if((args.p.up||[]).some(([tab,rows])=>rows.some(r=>falha(tab,r.id))))return{error:{message:"falha"}};window.__aplicados.push(args.p);try{aplicar(args.p)}catch(e){return{error:{message:e.message}}}return{error:null}},
   channel:()=>{const ch={hs:[],on(_,f,cb){ch.hs.push({tabela:f.table,cb});return ch},subscribe(){canais.push(ch);return ch}};return ch},
   storage:{from:()=>({upload:async()=>({error:null}),remove:async()=>({error:null}),getPublicUrl:id=>({data:{publicUrl:"/_blob/"+id}})})},
 };

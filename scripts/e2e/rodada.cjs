@@ -87,10 +87,10 @@ const PLANILHA = { cadastrada: true, temPlanilha: true, lida: true, achouNome: t
     await pg.click(".rdund"); await espera("1 de 3");
     ok((await g("cegs", "g1")).conferidoEm === iso(-12) && (await g("cegs", "g6")).conferidoEm === iso(-9), `${nome}: desfazer volta a data das 2`);
     // falha no meio: nenhuma fica marcada
-    await pg.evaluate(() => { const s = window.__store.cegs, set = s.set.bind(s); window.__set = set; s.set = (id, d) => { if (id === "g6") throw new Error("falha"); return set(id, d); }; });
+    await pg.evaluate(() => { window.__falha = { col: "cegs", id: "g6" }; });
     await pg.click('[data-rdnada="nada"]'); await pg.waitForTimeout(300);
     ok((await g("cegs", "g1")).conferidoEm === iso(-12) && /1 de 3/.test(await sheet()), `${nome}: se uma CEG falha, nenhuma fica marcada`);
-    await pg.evaluate(() => { delete window.__store.cegs.set; });
+    await pg.evaluate(() => { window.__falha = null; });
     // Tem novidade: o robô só recebe a comunidade e descobre a CEG
     await pg.click("[data-rdnov]"); await pg.fill("#rdt", "Lari pagou o frete da caixa 2"); await pg.click("[data-rdler]");
     await pg.waitForSelector("#shB [data-cxa=aceitar]");

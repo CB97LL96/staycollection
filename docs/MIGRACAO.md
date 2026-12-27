@@ -123,9 +123,8 @@ Para voltar **descartando** o que fez no v2 (por exemplo, se ligou e não gostou
 
 O catálogo (`catalogo_itens`, `catalogo_eventos`, `catalogo_loja`) já era separado e não muda.
 
-## Pendência antes de ligar o v2 (achada em 26/12/2026)
+## Pendência da Rodada (resolvida em 27/12/2026)
 
-Depois de juntar este branch com a `main` (caça de fotos, Rodada nova), `npm run e2e:v2` falha na tela **Rodada**:
-no modelo v2 as comunidades aparecem em ordem diferente da do modelo antigo (a "Comunidade Verde" vem antes da "Comunidade Azul" nos dados de teste), então 2 checagens de scripts/e2e/rodada.cjs falham.
-Em `E2E_MODELO=docs` tudo passa. **Não ligue `DATA_MODEL=v2` nem `dataModel: "v2"` até `npm run e2e:v2` ficar todo verde.**
-Os passos de migrar e verificar (1 a 5) não dependem disso.
+O `npm run e2e:v2` falhava na tela **Rodada**, mas o app estava certo: a ordem das comunidades é a mesma nos dois modelos.
+O teste simulava uma gravação com falha de um jeito que só funcionava no modelo antigo; no v2 a falha não acontecia e a rodada seguia em frente.
+Agora a falha simulada (`window.__falha`, em `scripts/e2e/banco-falso.js`) passa pelo caminho real de gravação dos dois modelos.
