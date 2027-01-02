@@ -2,7 +2,7 @@
 // borrada do catálogo e propõe pra ela aprovar. O robô só sugere: quem escolhe
 // é ela (no app, 1 toque). Nada de IA decidindo, nada de cópia de foto.
 //
-// Onde ficam as sugestões: coleção "fotosug" da tabela docs (a mesma que o app
+// Onde ficam as sugestões: coleção "fotosug" (a mesma que o app
 // já lê), uma linha por card, id = id do card (ids previsíveis, rodar de novo
 // não duplica):  { c:[{url,fonte,w,h,nota,por}], nao:[urls que ela descartou],
 // tentouEm, achouEm }. Foto que ela escolheu fica em fotos/<id> com trava:true;
@@ -144,27 +144,12 @@ export function montarSugestao(card, cands, antigo, agora = new Date()) {
   return { c, nao, tentouEm: iso, ...(c.length ? { achouEm: (antigo && antigo.achouEm) || iso } : {}) };
 }
 
-// ---- Supabase (tabela docs) ----
-const H = (key, extra) => ({ apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...extra });
-
-export async function lerDocs(url, key, owner, col) {
-  const out = {};
-  for (let off = 0; ; off += 1000) {
-    const r = await fetch(`${url}/rest/v1/docs?owner=eq.${owner}&col=eq.${col}&select=id,data&order=id&offset=${off}&limit=1000`, { headers: H(key) });
-    if (!r.ok) throw new Error(`Supabase (ler ${col}): HTTP ${r.status} ${await r.text()}`);
-    const l = await r.json();
-    for (const x of l) out[x.id] = x.data;
-    if (l.length < 1000) break;
-  }
+// ---- Supabase (docs ou v2, conforme DATA_MODEL) ----
+// { coleção: { id: documento } }
+export async function lerColecoes(store, cols) {
+  const out = Object.fromEntries(cols.map((c) => [c, {}]));
+  for (const c of cols) for (const x of await store.listar(c)) out[c][x.id] = x.data;
   return out;
-}
-
-export async function gravarDocs(url, key, owner, col, linhas) {
-  for (let i = 0; i < linhas.length; i += 200) {
-    const lote = linhas.slice(i, i + 200).map(([id, data]) => ({ owner, col, id, data }));
-    const r = await fetch(`${url}/rest/v1/docs?on_conflict=owner,col,id`, { method: "POST", headers: H(key, { Prefer: "resolution=merge-duplicates,return=minimal" }), body: JSON.stringify(lote) });
-    if (!r.ok) throw new Error(`Supabase (gravar ${col}): HTTP ${r.status} ${await r.text()}`);
-  }
 }
 
 // Cards dela (pedidos ligados + marcados no binder): são os que aparecem no

@@ -137,3 +137,9 @@ O relatório (passo 3) e uma verificação só em memória acharam dois defeitos
 - o texto de GOMs de 11 comunidades era reescrito no v2 (juntava as GOMs citadas nas CEGs).
 
 Depois da correção, tudo igual. Falta: passo 4 (gravar), 5 e 6.
+
+## Ligado em 02/01/2027
+
+Passos 4 e 5 refeitos no dia (943 registros, tudo igual), `dataModel: "v2"` no `config.js`.
+A caça de fotos, `ler.html`, `importar.html` e `antigo.html` também passaram a usar o modelo ligado.
+Se for voltar, siga o passo 7. Não rode mais `migrar-v2 -- --apply`.

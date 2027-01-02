@@ -44,7 +44,10 @@ export function abrirStore({ url = process.env.SUPABASE_URL, key = process.env.S
     return {
       modelo, owner,
       async lerDocs(cols) { return rest(`docs?owner=eq.${owner}&col=in.(${cols.join(",")})&select=col,id,data&limit=10000`); },
-      async listar(col) { return (await rest(`docs?owner=eq.${owner}&col=eq.${enc(col)}&select=id,data&limit=10000`)) || []; },
+      async listar(col) {
+        const out = [];
+        for (let de = 0; ; de += 1000) { const pg = (await rest(`docs?owner=eq.${owner}&col=eq.${enc(col)}&select=id,data&order=id&limit=1000&offset=${de}`)) || []; out.push(...pg); if (pg.length < 1000) return out; }
+      },
       async pegar(col, id) { const [r] = (await rest(`${f(col, id)}&select=data`)) || []; return r ? r.data : null; },
       async gravar(col, id, data) { await rest("docs?on_conflict=owner,col,id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ owner, col, id, data }) }); },
       async criar(col, data, id = id10()) { await rest("docs", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ owner, col, id, data }) }); return id; },

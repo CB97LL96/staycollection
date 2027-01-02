@@ -31,6 +31,7 @@ table{border-collapse:collapse;font-size:14px}td{padding:3px 12px 3px 0}td+td{te
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
+<script src="v2-codec.js"></script>
 <script src="backend.js"></script>
 <script>
 (async function(){
@@ -51,7 +52,10 @@ table{border-collapse:collapse;font-size:14px}td{padding:3px 12px 3px 0}td+td{te
   $("#ir").onclick = async () => {
     $("#ir").disabled = true;
     try {
-      for (let i = 0; i < rows.length; i += 200) {
+      if (window.stay.modelo === "v2") {
+        const db = await window.claude.use("db"); let n = 0;
+        for (const r of rows) { msg(`Importando ${++n} de ${rows.length}…`); await db.doc(r.col + "/" + r.id).set(r.data); }
+      } else for (let i = 0; i < rows.length; i += 200) {
         msg(`Importando ${Math.min(i + 200, rows.length)} de ${rows.length}…`);
         const { error } = await window.stay.sb.from("docs").upsert(rows.slice(i, i + 200), { onConflict: "owner,col,id" });
         if (error) throw error;

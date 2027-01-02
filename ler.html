@@ -50,6 +50,7 @@ blockquote{margin:0;padding:6px 10px;border-left:3px solid var(--line);color:var
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
+<script src="v2-codec.js"></script>
 <script src="backend.js"></script>
 <script>
 (async function(){
@@ -78,9 +79,11 @@ blockquote{margin:0;padding:6px 10px;border-left:3px solid var(--line);color:var
   $("#limpar").onclick = () => { imagem = null; $("#fonte").value = ""; $("#prev").innerHTML = ""; $("#out").hidden = true; msg("") };
 
   async function contexto(){
-    const { data } = await window.stay.sb.from("docs").select("col,data").in("col", ["comunidades", "cegs"]);
-    const nomes = col => [...new Set((data || []).filter(r => r.col === col).map(r => r.data && r.data.nome).filter(Boolean))];
-    return { hoje: new Date().toLocaleDateString("sv-SE"), comunidades: nomes("comunidades"), cegs: nomes("cegs") };
+    // pelo db do app, pra valer nos dois modelos; se a leitura falhar, segue sem os nomes
+    const db = await window.claude.use("db");
+    const nomes = col => new Promise(ok => { db.collection(col).limit(1000).onSnapshot(s => ok([...new Set(s.docs.map(d => (d.data() || {}).nome).filter(Boolean))]), () => ok([])) });
+    const [comunidades, cegs] = await Promise.all([nomes("comunidades"), nomes("cegs")]);
+    return { hoje: new Date().toLocaleDateString("sv-SE"), comunidades, cegs };
   }
 
   $("#ler").onclick = async () => {

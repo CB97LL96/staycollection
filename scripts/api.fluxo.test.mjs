@@ -72,3 +72,15 @@ for (const modelo of ["docs", "v2"]) test(`[${modelo}] cron: o carimbo de quando
   assert.equal(f.catalogo.nota, "0 novo(s)");
   assert.equal(f.planilhas.erro, "caiu");
 });
+
+// a caça de fotos lê e grava pela mesma camada, nos dois modelos
+for (const modelo of ["docs", "v2"]) test(`[${modelo}] caça de fotos: lê as coleções e grava a sugestão no modelo certo`, async () => {
+  const { abrirStore } = await import("./v2/store.mjs"), { lerColecoes } = await import("./fotos-core.mjs");
+  const sug = { c: [{ url: "https://exemplo.com/a.jpg", fonte: "wiki", nota: 3 }], d: ["x"] };
+  const b = criarBanco(modelo, [...sementes(), { col: "itens", id: "i1", data: { item: "Han", ceg: "Caixa 2 PHP", comunidade: "Comunidade Azul", cards: ["karma-han-01"], status: "Garantido" } }, { col: "fotosug", id: "karma-han-01", data: sug }]);
+  b.instalar(login);
+  const s = abrirStore({ url: "https://sb", key: "k", owner: "dono", modelo }), l = await lerColecoes(s, ["fotos", "fotosug", "itens", "colecao"]);
+  assert.deepEqual(l.itens.i1.cards, ["karma-han-01"]); assert.deepEqual(l.fotosug["karma-han-01"], sug);
+  await s.gravar("fotosug", "karma-felix-01", sug);
+  assert.deepEqual(b.docs.get("fotosug/karma-felix-01"), sug);
+});

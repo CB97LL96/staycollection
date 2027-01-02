@@ -11,7 +11,8 @@
 //   --limite=N    no máximo N cards por rodada (padrão 400)
 //   --offline     sem rede nas fontes e sem banco (usa só colecao.json + data/fotos-extra.json), pra testar
 import { readFileSync } from "node:fs";
-import { cacarFotos, cardsDela, lerDocs, gravarDocs, wikiJson } from "./fotos-core.mjs";
+import { cacarFotos, cardsDela, lerColecoes, wikiJson } from "./fotos-core.mjs";
+import { abrirStore } from "./v2/store.mjs";
 import { buscarPocamarketStrayKids } from "./migrar-pocamarket.mjs";
 
 const lerJson = (p, pad) => { try { return JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8")); } catch { return pad; } };
@@ -19,15 +20,16 @@ const lerJson = (p, pad) => { try { return JSON.parse(readFileSync(new URL(p, im
 export async function rodar({ apply = false, todos = false, limite = 400, offline = false, url, key, owner } = {}) {
   const colecao = lerJson("../colecao.json", { items: [] });
   const extra = lerJson("../data/fotos-extra.json", {});
-  let fotos = {}, sug = {}, itens = {}, posse = {}, loja = [];
+  let fotos = {}, sug = {}, itens = {}, posse = {}, loja = [], store = null;
   if (!offline) {
     if (!url || !key || !owner) throw new Error("Faltam SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY e/ou OWNER_ID.");
-    [fotos, sug, itens, posse] = await Promise.all(["fotos", "fotosug", "itens", "colecao"].map((c) => lerDocs(url, key, owner, c)));
+    store = abrirStore({ url, key, owner });
+    ({ fotos, fotosug: sug, itens, colecao: posse } = await lerColecoes(store, ["fotos", "fotosug", "itens", "colecao"]));
     try { loja = await buscarPocamarketStrayKids(); } catch (e) { console.warn("POCA MALL fora do ar:", e.message); }
   }
   const cards = todos || offline ? colecao.items : cardsDela(colecao, itens, posse);
   const r = await cacarFotos({ colecao, cards, fotos, sug, loja, extra, limite, fetchJson: offline ? async () => ({}) : wikiJson });
-  if (apply && r.linhas.length) await gravarDocs(url, key, owner, "fotosug", r.linhas);
+  if (apply && store) for (const [id, data] of r.linhas) await store.gravar("fotosug", id, data);
   return { ...r, apply, escopo: todos || offline ? "catálogo inteiro" : "cards dela" };
 }
 
